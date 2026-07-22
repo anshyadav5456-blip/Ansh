@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A Little Something For You ✨</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #080511;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-x: hidden;
+      padding: 20px 15px 40px 15px;
+      position: relative;
+    }
+
+    /* Floating Hearts Background */
+    .heart-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart-particle {
+      position: absolute;
+      bottom: -20px;
+      color: rgba(186, 104, 200, 0.4);
+      font-size: 18px;
+      animation: floatUp 8s linear infinite;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) scale(0.8) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-105vh) scale(1.2) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    /* Header / Typewriter Box */
+    .typewriter-box {
+      background: rgba(25, 15, 45, 0.7);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 20px;
+      width: 100%;
+      box-shadow: 0 10px 30px rgba(126, 34, 206, 0.15);
+      text-align: center;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .typewriter-text {
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e9d5ff;
+      font-weight: 400;
+    }
+
+    /* Flip Cards Grid */
+    .cards-section {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card-container {
+      perspective: 1000px;
+      width: 100%;
+      height: 160px;
+      cursor: pointer;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 16px;
+    }
+
+    .card.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-front, .card-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, rgba(38, 18, 64, 0.8), rgba(20, 10, 35, 0.9));
+      border: 1px solid rgba(192, 132, 252, 0.3);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-front h3 {
+      font-size: 1.1rem;
+      color: #f3e8ff;
+      margin-bottom: 6px;
+    }
+
+    .card-front p {
+      font-size: 0.75rem;
+      color: #a855f7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .card-back {
+      background: linear-gradient(135deg, rgba(88, 28, 135, 0.9), rgba(46, 16, 101, 0.95));
+      border: 1px solid rgba(232, 121, 249, 0.5);
+      transform: rotateY(180deg);
+      box-shadow: 0 8px 25px rgba(168, 85, 247, 0.3);
+    }
+
+    .card-back p {
+      font-size: 0.9rem;
+      line-height: 1.5;
+      color: #fef08a;
+      font-weight: 400;
+    }
+
+    .shayari-text {
+      font-size: 0.85rem !important;
+      line-height: 1.6 !important;
+      color: #f472b6 !important;
+      font-style: italic;
+    }
+
+    /* Button Section */
+    .action-btn {
+      background: linear-gradient(135deg, #9333ea, #c084fc);
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);
+      transition: all 0.3s ease;
+      margin-top: 10px;
+    }
+
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Final Note Modal / Card */
+    .final-card {
+      display: none;
+      background: rgba(23, 10, 38, 0.95);
+      border: 1.5px solid rgba(236, 72, 153, 0.5);
+      border-radius: 20px;
+      padding: 25px 20px;
+      text-align: center;
+      width: 100%;
+      box-shadow: 0 0 35px rgba(236, 72, 153, 0.3);
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .final-card h2 {
+      font-size: 1.3rem;
+      color: #f472b6;
+      margin-bottom: 15px;
+    }
+
+    .final-card p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: #f3e8ff;
+      margin-bottom: 12px;
+    }
+
+    .heart-icon {
+      font-size: 2rem;
+      display: inline-block;
+      margin-top: 10px;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="heart-bg" id="heartBg"></div>
+
+  <div class="container">
+    
+    <!-- Typewriter Header -->
+    <div class="typewriter-box">
+      <div class="typewriter-text" id="typewriter"></div>
+    </div>
+
+    <!-- 3D Flip Cards -->
+    <div class="cards-section">
+      
+      <!-- Card 1 -->
+      <div class="card-container" onclick="flipCard(this)">
+        <div class="card">
+          <div class="card-front">
+            <h3>💌 A Quiet Thought</h3>
+            <p>Tap to open note 1</p>
+          </div>
+          <div class="card-back">
+            <p>Pata hai, kuch log zindagi me silent happiness ki tarah aate hain... Bas unka hona hi din behtar bana deta hai. ✨💜</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 (Shayari) -->
+      <div class="card-container" onclick="flipCard(this)">
+        <div class="card">
+          <div class="card-front">
+            <h3>🌙 A Little Poetry</h3>
+            <p>Tap to open note 2</p>
+          </div>
+          <div class="card-back">
+            <p class="shayari-text">
+              Chura kar noor tumse, chand apni shaam sajata hai... 🌙<br>
+              Tumhe dekhe toh hooro ka bhi dil ghabrata hai. 💕<br>
+              Phiki hai raunaq-e-mahfil tumhaari ek jhalak ke aage!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="card-container" onclick="flipCard(this)">
+        <div class="card">
+          <div class="card-front">
+            <h3>🌸 Everyday Wish</h3>
+            <p>Tap to open note 3</p>
+          </div>
+          <div class="card-back">
+            <p>No matter kitna bhi busy din ho ya kitni bhi baatein na hui hon, I always hope you smile a little extra today. 😊✨</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Action Button -->
+    <button class="action-btn" id="finalBtn" onclick="showFinalNote()">Unlock Final Message ✨</button>
+
+    <!-- Final Ending Note -->
+    <div class="final-card" id="finalCard">
+      <h2>A Message From The Heart 💜</h2>
+      <p>Bohot din ho gaye hain mile hue... toh bas ab mil lijiye na please!</p>
+      <p>Bohot miss kar raha hu aapko. Just milna hai aapse, dher saari baatein karni hain aur aapko ghanto ghanto tak bas dekhte rehna hai... 🥺✨</p>
+      <div class="heart-icon">💖</div>
+    </div>
+
+  </div>
+
+  <script>
+    // Create Background Hearts
+    const heartBg = id('heartBg');
+    const heartSymbols = ['💜', '💖', '✨', '🌸', '🤍'];
+    
+    for (let i = 0; i < 25; i++) {
+      let heart = document.createElement('div');
+      heart.className = 'heart-particle';
+      heart.innerText = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.animationDelay = Math.random() * 8 + 's';
+      heart.style.animationDuration = (6 + Math.random() * 6) + 's';
+      heartBg.appendChild(heart);
+    }
+
+    // Typewriter Animation
+    const introText = "Tumne ek baar kaha tha na... ki chhote chhote gestures aur pyaari cheezein achhi lagti hain... So yeah, this is one of those little things from me for you. 💜✨";
+    let index = 0;
+    const typewriterEl = id('typewriter');
+
+    function typeWriter() {
+      if (index < introText.length) {
+        typewriterEl.innerHTML += introText.charAt(index);
+        index++;
+        setTimeout(typeWriter, 40);
+      }
+    }
+
+    window.onload = typeWriter;
+
+    // Flip Card Logic
+    function flipCard(container) {
+      const card = container.querySelector('.card');
+      card.classList.toggle('flipped');
+    }
+
+    // Final Note & Confetti Burst
+    function showFinalNote() {
+      const finalCard = id('finalCard');
+      const btn = id('finalBtn');
+
+      finalCard.style.display = 'block';
+      btn.style.display = 'none';
+
+      // Confetti burst
+      confetti({
+        particleCount: 120,
+        spread: 80,
+        origin: { y: 0.7 },
+        colors: ['#a855f7', '#ec4899', '#f472b6', '#fef08a']
+      });
+
+      // Scroll to final card smoothly
+      finalCard.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function id(name) {
+      return document.getElementById(name);
+    }
+  </script>
+</body>
+</html>
